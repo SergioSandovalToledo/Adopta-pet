@@ -1,0 +1,85 @@
+{% extends "base3.html" %}
+{% load static %}
+
+{% block contenido %}
+    <div class="container py-5">
+        <div class="row ">
+            <!-- Columna para la imagen de la mascota -->
+            <div class="col-md-4 ">
+                <img src="{{ mascota.imagen.url }}" class="card-img-top" alt="{{ mascota.nombre }}" style="width: 100%; max-height: 400px; object-fit: cover; border-radius: 20px;">
+            </div>
+               
+            
+            <!-- Columna para los detalles dentro de una tarjeta -->
+            <div class="col-md-8 ">
+                {% if messages %}
+                    <div>
+                    {% for message in messages %}
+                        {% if 'ficha_no_encontrada' in message.extra_tags %}
+                        <div class="alert alert-dismissible fade show" role="alert" style="background-color: #fe5757; color: #ffffff;">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                        {% endif %}
+                    {% endfor %}
+                    </div>
+            {% endif %}
+                <div class="card" style="border-radius: 20px;" >
+                    <!-- Contenido de la tarjeta -->
+                    <div class="card-body" style="background-color: #f7f7f7; border-radius: 20px;">
+                        <h3 class="mb-4">{{ mascota.nombre }} {{ mascota.apellido }}</h3>
+                        <ul class="list-group list-group-flush mb-4" style="border-radius: 20px;">
+                            <li class="list-group-item"><strong>Tipo Mascota:</strong> {{ mascota.tipo.get_descripcion_display }}</li>
+                            <li class="list-group-item"><strong>Estado Mascota:</strong> {{ mascota.estado_mascota.get_descripcion_display }}</li>
+                            <li class="list-group-item"><strong>Edad:</strong> {{ mascota.edad }} {{ mascota.tipo_edad }}</li>
+                            <li class="list-group-item"><strong>Género:</strong> {{ mascota.genero.get_descripcion_display }}</li>
+                            <li class="list-group-item"><strong>Raza:</strong> {{ mascota.raza }}</li>
+                            <li class="list-group-item"><strong>Dueño:</strong> {{ usuario_registrador.usuario_django.first_name }} {{ usuario_registrador.usuario_django.last_name }}</li>
+                            <li class="list-group-item"><strong>Contacto:</strong> {{ usuario_registrador.usuario_django.username }} </li>
+                            <li class="list-group-item"><strong>Teléfono:</strong> +56{{ usuario_registrador.telefono }} </li>
+                        </ul>
+
+                        <div class="mb-4">
+                            <h4>Descripción</h4>
+                            <ul class="list-group list-group-flush mb-4" style="border-radius: 20px;">
+                                <li class="list-group-item"><strong>Descripción física:</strong> {{ mascota.descripcion.desc_fisica }}</li>
+                                <li class="list-group-item"><strong>Descripción personalidad:</strong> {{ mascota.descripcion.desc_personalidad }}</li>
+                                <li class="list-group-item"><strong>Descripción adicional:</strong> {{ mascota.descripcion.desc_adicional }}</li>
+                            </ul>
+                        </div>
+                        
+                        {% if mascota.estado_mascota.descripcion == "en_adopcion" and not es_registrador %}
+                        <div>
+                            {% if formulario_existente %}
+                                <!-- Botón desactivado -->
+                                <button class="btn btn-secondary btn-lg" disabled>Ya has enviado un formulario</button>
+                                <!-- SweetAlert Script -->
+                                <script>
+                                    Swal.fire({
+                                        icon: 'warning',
+                                        title: 'Formulario ya enviado',
+                                        text: 'Ya has enviado un formulario para adoptar esta mascota. Por favor, espera a que sea revisado.',
+                                        confirmButtonText: 'Aceptar'
+                                    });
+                                </script>
+                            {% else %}
+                                <!-- Botón habilitado si no existe el formulario -->
+                                <a href="{% url 'formulario_adopcion' mascota.id %}" class="btn btn-primary btn-lg">
+                                    <i class="fas fa-paw"></i> Adoptar
+                                </a>
+                            {% endif %}
+                        </div>
+                        {% endif %}
+                        {% if mascota.fichamedica_set.exists %}
+                            <a href="{% url 'detalle_ficha_medica_masc' mascota.fichamedica_set.first.id %}" class="btn btn-primary btn-lg">
+                                <i class="fa fa-paw"></i> Ver Ficha Médica
+                            </a>
+                        {% else %}
+                            <p>No hay ficha médica registrada para esta mascota.</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock contenido %}

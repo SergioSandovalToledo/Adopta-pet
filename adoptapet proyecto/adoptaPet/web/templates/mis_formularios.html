@@ -1,0 +1,80 @@
+{% extends "base3.html" %}
+{% load static %}
+
+{% block contenido %}
+
+<div class="container py-5" style="min-height: 80vh;">
+    <div class="shadow p-4 bg-body rounded mt-5">
+        {% if formularios %}
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+                <h3 class="mb-0">Mis formularios</h3>
+            </div>
+
+            <!-- Tabla responsiva -->
+            <div class="table-responsive">
+                <table class="table table-striped table-bordered text-center align-middle">
+                    <thead class="table-primary">
+                        <tr>
+                            <th>Nombre</th>
+                            <th>Tipo mascota</th>
+                            <th>Edad</th>
+                            <th>Raza</th>
+                            <th>Estado formulario</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for formulario in formularios %}
+                        <tr>
+                            <td>{{ formulario.mascota.nombre }} {{ formulario.mascota.apellido }}</td>
+                            <td>{{ formulario.mascota.tipo.get_descripcion_display }}</td>
+                            <td>{{ formulario.mascota.edad }} {{ formulario.mascota.tipo_edad }}</td>
+                            <td>{{ formulario.mascota.raza }}</td>
+                            <td>{{ formulario.estado_formulario.get_descripcion_display }}</td>
+                            <td class="d-flex flex-wrap justify-content-center gap-2">
+                                <!-- Ver detalles del formulario -->
+                                <a href="{% url 'detalle_formulario' formulario.id %}" class="btn btn-info btn-sm text-white">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                                <!-- Eliminar formulario -->
+                                <button class="btn btn-danger btn-sm" onclick="confirmarEliminacion({{ formulario.id }})">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <!-- Mensaje de no formularios -->
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+                <h3 class="mb-0">Mis formularios</h3>
+            </div>
+            <p class="text-center">No hay formularios registrados.</p>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Confirmación de eliminación -->
+<script>
+    function confirmarEliminacion(formularioId) {
+        Swal.fire({
+            title: '¿Estás seguro?',
+            text: "Esta acción no se puede deshacer",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#3085d6',
+            cancelButtonColor: '#d33',
+            confirmButtonText: 'Sí, eliminar',
+            cancelButtonText: 'Cancelar'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                // Redirige a la vista de eliminación del formulario si el usuario confirma
+                window.location.href = `/eliminar_formulario/${formularioId}/`;
+            }
+        });
+    }
+</script>
+
+{% endblock contenido %}
